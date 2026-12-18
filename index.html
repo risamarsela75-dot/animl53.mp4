@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="pageTitle">CINEMA+ - Movie Streaming</title>
+<meta name="description" id="pageDesc" content="Online movie and video streaming platform.">
+<meta name="5795fe1cb4ada7a4ab830516d5dae874d4d17b1c" content="5795fe1cb4ada7a4ab830516d5dae874d4d17b1c">
+<link rel="preconnect" href="https://cdn.fluidplayer.com">
+<meta name='admaven-placement' content=Bpja4rjgG>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b10;color:#fff;font-family:Arial,sans-serif}
+header{background:#11151e;padding:17px 5%;display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.header-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.logo{font-size:25px;font-weight:900;color:#e50914}
+nav a{color:#ddd;text-decoration:none;margin:0 9px}
+.search{padding:11px;border-radius:7px;border:1px solid #333;background:#202530;color:white;width:200px}
+.lang-select{width:auto;min-width:125px;margin:0;padding:10px;background:#202530}
+.container{padding:20px 5%}
+.hero{padding:50px 30px;border-radius:12px;background:linear-gradient(90deg,#171c29,#303344);margin:20px 0}
+.hero h1{font-size:34px;margin:0 0 10px}.hero p{color:#ccc;max-width:550px}
+button{border:0;padding:11px 17px;border-radius:6px;background:#e50914;color:white;cursor:pointer;font-weight:bold}
+button:hover{background:#b80710}button:disabled{opacity:.6;cursor:not-allowed}
+button.btn-secondary{background:#2a3142}button.btn-danger{background:#8b131a;padding:7px 12px;font-size:12px}
+select,input,textarea{padding:11px;border-radius:6px;border:1px solid #333;background:#171c25;color:white;width:100%;margin:6px 0}
+.field-label{display:block;font-size:13px;color:#b8c0d4;margin-top:8px}
+.poster-preview{display:none;width:110px;aspect-ratio:2/3;object-fit:cover;border-radius:6px;border:1px solid #333;margin:8px 0}
+.section-title{font-size:21px;margin:28px 0 15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:17px}
+.movie{background:#151923;border-radius:9px;overflow:hidden;transition:.2s}.movie:hover{transform:translateY(-5px)}
+.movie-poster{width:100%;aspect-ratio:2/3;object-fit:cover;background:#252a34;display:block;cursor:pointer}
+.movie-info{padding:11px;cursor:pointer}.movie-info h3{font-size:14px;margin:0 0 7px}.movie-info small{color:#aaa}
+#player{display:none;position:fixed;inset:0;background:#000e;z-index:20;align-items:center;justify-content:center;padding:15px;overflow-y:auto}
+.player-box{background:#151923;width:100%;max-width:900px;max-height:94vh;overflow-y:auto;padding:15px;border-radius:10px}
+.player-video-wrap{width:100%;background:#000;border-radius:6px;overflow:hidden}
+#video{display:block;width:100%;aspect-ratio:16/9;max-height:68vh;background:#000}
+.close{float:right;margin-bottom:12px}
+#admin{display:none;background:#151923;padding:20px;border-radius:10px;margin:20px 0}
+.admin-movie-list{margin-top:20px;border-top:1px solid #262d3d;padding-top:15px}
+.admin-movie-item{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#10141d;padding:10px 14px;border-radius:8px;margin-bottom:10px}
+.admin-movie-meta{display:flex;flex-direction:column;gap:3px}.admin-movie-meta strong{font-size:14px}.admin-movie-meta small{color:#9aa3b8;font-size:12px}
+footer{text-align:center;padding:35px;color:#888;background:#11151e;margin-top:35px}
+.stats-wrap{margin-top:14px;display:flex;justify-content:center}
+#status,#adminStatus{overflow-wrap:anywhere}
+@media(max-width:600px){.hero h1{font-size:25px}.search,.lang-select{width:100%}.header-right{width:100%}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.admin-movie-item{flex-direction:column;align-items:flex-start}}
+</style>
+<script src="https://cdn.fluidplayer.com/3.61.0/fluidplayer.min.js"></script>
+</head>
+<body>
+<header>
+ <div class="logo">CINEMA+</div>
+ <nav><a href="#" data-i18n="navHome">Home</a><a href="#movies" data-i18n="navMovies">Movies</a></nav>
+ <div class="header-right">
+  <input id="search" class="search" data-i18n-placeholder="searchPlaceholder" placeholder="Search movies...">
+  <select id="langSelect" class="lang-select" aria-label="Language">
+   <option value="en">🇺🇸 English</option><option value="id">🇮🇩 Indonesia</option><option value="ms">🇲🇾 Melayu</option>
+   <option value="ja">🇯🇵 日本語</option><option value="ko">🇰🇷 한국어</option><option value="es">🇪🇸 Español</option>
+   <option value="fr">🇫🇷 Français</option><option value="ar">🇸🇦 العربية</option>
+  </select>
+ </div>
+</header>
+<main class="container">
+ <section class="hero">
+  <h1 data-i18n="heroTitle">Stream Your Favorite Movies</h1>
+  <p data-i18n="heroDesc">Enjoy curated movies and videos with a smooth viewing experience across devices.</p>
+  <button id="exploreBtn" data-i18n="exploreBtn">Explore Movies</button>
+ </section>
+ <h2 class="section-title" data-i18n="featuredTitle">Featured Movies</h2>
+ <div class="grid" id="featured"></div>
+ <section id="movies">
+  <h2 class="section-title" data-i18n="allMoviesTitle">All Movies</h2>
+  <div class="grid" id="movieList"></div>
+  <p id="status">Loading movies...</p>
+ </section>
+ <section id="admin">
+  <h2 data-i18n="adminTitle">Administrator Panel</h2>
+  <div id="loginForm">
+   <h3 data-i18n="adminLoginTitle">Admin Login</h3>
+   <input id="email" type="email" placeholder="Admin email" data-i18n-placeholder="emailPlaceholder">
+   <input id="password" type="password" placeholder="Password" data-i18n-placeholder="passwordPlaceholder">
+   <button id="loginBtn" data-i18n="loginBtn">Login</button>
+  </div>
+  <div id="addForm" style="display:none">
+   <h3 data-i18n="addMovieTitle">Add New Movie</h3>
+   <input id="title" placeholder="Movie title" data-i18n-placeholder="titlePlaceholder">
+   <textarea id="description" placeholder="Movie description" data-i18n-placeholder="descPlaceholder"></textarea>
+   <input id="year" type="number" placeholder="Year" data-i18n-placeholder="yearPlaceholder">
+   <label class="field-label" for="posterFile" data-i18n="posterFileLabel">Upload Poster Image (from device)</label>
+   <input id="posterFile" type="file" accept="image/jpeg,image/png,image/webp">
+   <img id="posterPreview" class="poster-preview" alt="Poster preview">
+   <input id="videoUrl" placeholder="MP4 video URL (https://...)" data-i18n-placeholder="videoPlaceholder">
+   <label><input id="featuredCheck" type="checkbox" style="width:auto"><span data-i18n="featuredLabel"> Featured movie</span></label><br><br>
+   <button id="saveBtn" data-i18n="saveBtn">Save Movie</button>
+   <button id="logoutBtn" class="btn-secondary" data-i18n="logoutBtn">Logout</button>
+   <div class="admin-movie-list"><h3 data-i18n="manageMoviesTitle">Manage Videos / Movies</h3><div id="adminMovieList"></div></div>
+  </div>
+  <p id="adminStatus" role="status"></p>
+ </section>
+</main>
+<footer>
+ <h2>CINEMA+</h2><p data-i18n="footerDesc">Online movie and video streaming platform.</p>
+ <small data-i18n="copyright">© 2026 CINEMA+. All Rights Reserved.</small>
+ <div class="stats-wrap">
+  <div id="histats_counter"></div>
+  <script>
+   var _Hasync=_Hasync||[];
+   _Hasync.push(['Histats.start','1,4626895,4,6,200,40,00010001']);
+   _Hasync.push(['Histats.fasi','1']);_Hasync.push(['Histats.track_hits','']);
+   (function(){var hs=document.createElement('script');hs.type='text/javascript';hs.async=true;hs.src='//s10.histats.com/js15_as.js';(document.head||document.body).appendChild(hs)})();
+  </script>
+  <noscript><a href="/" target="_blank" rel="noopener"><img src="//sstatic1.histats.com/0.gif?4626895&101" alt="visitor statistics"></a></noscript>
+ </div>
+</footer>
+<div id="player" aria-hidden="true">
+ <div class="player-box">
+  <button id="closePlayerBtn" class="close" data-i18n="closeBtn">Close ✕</button>
+  <h3 id="playerTitle">Playing Video</h3>
+  <div class="player-video-wrap"><video id="video" controls playsinline preload="metadata"></video></div>
+  <p id="playerDescription"></p>
+  <small id="adNote" style="color:#aeb6c7">Video ads may play before the movie.</small>
+ </div>
+</div>
+<button id="adminToggle" style="position:fixed;bottom:15px;right:15px;z-index:10;border-radius:50%;width:45px;height:45px;padding:0" aria-label="Toggle admin panel">⚙</button>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {getFirestore,collection,getDocs,addDoc,deleteDoc,doc,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import {getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCRLsUubgVtORoxtRXkHvftOLUAjrYfykA",
+ authDomain:"videos-8c271.firebaseapp.com",
+ projectId:"videos-8c271",
+ storageBucket:"videos-8c271.firebasestorage.app",
+ messagingSenderId:"114410080943",
+ appId:"1:114410080943:web:4ebc7c87612a1bae4c625a"
+};
+const app=initializeApp(firebaseConfig),db=getFirestore(app),auth=getAuth(app);
+const DEFAULT_LANG="en",LANG_STORAGE_KEY="cinema_plus_lang",MAX_POSTER_SOURCE_BYTES=5*1024*1024;
+const VAST_TAG="https://pitifulgap.com/d/m.F/zFdMGTNIvHZOGhUW/HemmD9QuVZ_U_lskFPbT/c/3INhTWAUzkMNjSkNtKNzzBc/1bMIDkMbz/MuwI";
+const translations={
+ en:{pageTitle:"CINEMA+ - Movie Streaming",pageDesc:"Online movie and video streaming platform.",navHome:"Home",navMovies:"Movies",searchPlaceholder:"Search movies...",heroTitle:"Stream Your Favorite Movies",heroDesc:"Enjoy curated movies and videos with a smooth viewing experience across devices.",exploreBtn:"Explore Movies",featuredTitle:"Featured Movies",allMoviesTitle:"All Movies",loadingMovies:"Loading movies...",noMovies:"No movies available yet.",adminTitle:"Administrator Panel",adminLoginTitle:"Admin Login",emailPlaceholder:"Admin email",passwordPlaceholder:"Password",loginBtn:"Login",addMovieTitle:"Add New Movie",titlePlaceholder:"Movie title",descPlaceholder:"Movie description",yearPlaceholder:"Year",posterFileLabel:"Upload Poster Image (from device)",videoPlaceholder:"MP4 video URL (https://...)",featuredLabel:"Featured movie",saveBtn:"Save Movie",logoutBtn:"Logout",manageMoviesTitle:"Manage Videos / Movies",footerDesc:"Online movie and video streaming platform.",copyright:"© 2026 CINEMA+. All Rights Reserved.",closeBtn:"Close ✕",deleteBtn:"Delete"},
+ id:{pageTitle:"CINEMA+ - Streaming Film",pageDesc:"Platform streaming film dan video online.",navHome:"Beranda",navMovies:"Film",searchPlaceholder:"Cari film...",heroTitle:"Streaming Film Favoritmu",heroDesc:"Nikmati koleksi film dan video pilihan dengan pengalaman menonton yang nyaman di berbagai perangkat.",exploreBtn:"Jelajahi Film",featuredTitle:"Film Unggulan",allMoviesTitle:"Semua Film",loadingMovies:"Memuat film...",noMovies:"Belum ada film yang tersedia.",adminTitle:"Panel Administrator",adminLoginTitle:"Login Admin",emailPlaceholder:"Email admin",passwordPlaceholder:"Password",loginBtn:"Login",addMovieTitle:"Tambah Film Baru",titlePlaceholder:"Judul film",descPlaceholder:"Deskripsi film",yearPlaceholder:"Tahun",posterFileLabel:"Upload Gambar Poster (dari perangkat)",videoPlaceholder:"URL video MP4 (https://...)",featuredLabel:"Film unggulan",saveBtn:"Simpan Film",logoutBtn:"Logout",manageMoviesTitle:"Kelola Daftar Video / Film",footerDesc:"Platform streaming film dan video online.",copyright:"© 2026 CINEMA+. Hak Cipta Dilindungi.",closeBtn:"Tutup ✕",deleteBtn:"Hapus"},
+ ms:{pageTitle:"CINEMA+ - Penstriman Filem",pageDesc:"Platform penstriman filem dan video dalam talian.",navHome:"Utama",navMovies:"Filem",searchPlaceholder:"Cari filem...",heroTitle:"Strim Filem Kegemaran Anda",heroDesc:"Nikmati koleksi filem dan video pilihan.",exploreBtn:"Terokai Filem",featuredTitle:"Filem Pilihan",allMoviesTitle:"Semua Filem",loadingMovies:"Memuatkan filem...",noMovies:"Tiada filem tersedia.",adminTitle:"Panel Pentadbir",adminLoginTitle:"Log Masuk Admin",emailPlaceholder:"Emel admin",passwordPlaceholder:"Kata laluan",loginBtn:"Log Masuk",addMovieTitle:"Tambah Filem Baharu",titlePlaceholder:"Tajuk filem",descPlaceholder:"Penerangan filem",yearPlaceholder:"Tahun",posterFileLabel:"Muat naik poster",videoPlaceholder:"URL video MP4",featuredLabel:"Filem pilihan",saveBtn:"Simpan Filem",logoutBtn:"Log Keluar",manageMoviesTitle:"Urus Video / Filem",footerDesc:"Platform penstriman filem dan video.",copyright:"© 2026 CINEMA+.",closeBtn:"Tutup ✕",deleteBtn:"Padam"},
+ ja:{pageTitle:"CINEMA+ - 映画ストリーミング",pageDesc:"オンライン映画・動画ストリーミング。",navHome:"ホーム",navMovies:"映画",searchPlaceholder:"映画を検索...",heroTitle:"お気に入りの映画をストリーミング",heroDesc:"映画や動画を快適にお楽しみください。",exploreBtn:"映画を探す",featuredTitle:"注目の映画",allMoviesTitle:"すべての映画",loadingMovies:"読み込み中...",noMovies:"映画はまだありません。",adminTitle:"管理者パネル",adminLoginTitle:"管理者ログイン",emailPlaceholder:"管理者メール",passwordPlaceholder:"パスワード",loginBtn:"ログイン",addMovieTitle:"映画を追加",titlePlaceholder:"映画タイトル",descPlaceholder:"映画の説明",yearPlaceholder:"年",posterFileLabel:"ポスター画像をアップロード",videoPlaceholder:"MP4動画URL",featuredLabel:"注目の映画",saveBtn:"保存",logoutBtn:"ログアウト",manageMoviesTitle:"映画管理",footerDesc:"オンライン映画・動画プラットフォーム。",copyright:"© 2026 CINEMA+.",closeBtn:"閉じる ✕",deleteBtn:"削除"},
+ ko:{pageTitle:"CINEMA+ - 영화 스트리밍",pageDesc:"온라인 영화 및 동영상 플랫폼.",navHome:"홈",navMovies:"영화",searchPlaceholder:"영화 검색...",heroTitle:"좋아하는 영화를 스트리밍하세요",heroDesc:"다양한 기기에서 영상을 편리하게 시청하세요.",exploreBtn:"영화 둘러보기",featuredTitle:"추천 영화",allMoviesTitle:"모든 영화",loadingMovies:"불러오는 중...",noMovies:"등록된 영화가 없습니다.",adminTitle:"관리자 패널",adminLoginTitle:"관리자 로그인",emailPlaceholder:"관리자 이메일",passwordPlaceholder:"비밀번호",loginBtn:"로그인",addMovieTitle:"새 영화 추가",titlePlaceholder:"영화 제목",descPlaceholder:"영화 설명",yearPlaceholder:"연도",posterFileLabel:"포스터 업로드",videoPlaceholder:"MP4 영상 URL",featuredLabel:"추천 영화",saveBtn:"저장",logoutBtn:"로그아웃",manageMoviesTitle:"영화 관리",footerDesc:"온라인 영화 및 동영상 플랫폼.",copyright:"© 2026 CINEMA+.",closeBtn:"닫기 ✕",deleteBtn:"삭제"},
+ es:{pageTitle:"CINEMA+ - Streaming de Películas",pageDesc:"Plataforma de streaming de películas y videos.",navHome:"Inicio",navMovies:"Películas",searchPlaceholder:"Buscar películas...",heroTitle:"Mira Tus Películas Favoritas",heroDesc:"Disfruta de películas y videos en cualquier dispositivo.",exploreBtn:"Explorar Películas",featuredTitle:"Películas Destacadas",allMoviesTitle:"Todas las Películas",loadingMovies:"Cargando...",noMovies:"No hay películas disponibles.",adminTitle:"Panel de Administrador",adminLoginTitle:"Acceso Admin",emailPlaceholder:"Correo admin",passwordPlaceholder:"Contraseña",loginBtn:"Entrar",addMovieTitle:"Agregar Película",titlePlaceholder:"Título",descPlaceholder:"Descripción",yearPlaceholder:"Año",posterFileLabel:"Subir póster",videoPlaceholder:"URL de video MP4",featuredLabel:"Destacada",saveBtn:"Guardar",logoutBtn:"Cerrar sesión",manageMoviesTitle:"Administrar películas",footerDesc:"Plataforma de streaming.",copyright:"© 2026 CINEMA+.",closeBtn:"Cerrar ✕",deleteBtn:"Eliminar"},
+ fr:{pageTitle:"CINEMA+ - Streaming de Films",pageDesc:"Plateforme de streaming de films et vidéos.",navHome:"Accueil",navMovies:"Films",searchPlaceholder:"Rechercher un film...",heroTitle:"Regardez Vos Films Préférés",heroDesc:"Profitez de films et vidéos sur tous vos appareils.",exploreBtn:"Découvrir les Films",featuredTitle:"Films à la Une",allMoviesTitle:"Tous les Films",loadingMovies:"Chargement...",noMovies:"Aucun film disponible.",adminTitle:"Panneau Administrateur",adminLoginTitle:"Connexion Admin",emailPlaceholder:"Email admin",passwordPlaceholder:"Mot de passe",loginBtn:"Connexion",addMovieTitle:"Ajouter un film",titlePlaceholder:"Titre",descPlaceholder:"Description",yearPlaceholder:"Année",posterFileLabel:"Importer l'affiche",videoPlaceholder:"URL vidéo MP4",featuredLabel:"À la une",saveBtn:"Enregistrer",logoutBtn:"Déconnexion",manageMoviesTitle:"Gérer les films",footerDesc:"Plateforme de streaming.",copyright:"© 2026 CINEMA+.",closeBtn:"Fermer ✕",deleteBtn:"Supprimer"},
+ ar:{pageTitle:"CINEMA+ - بث الأفلام",pageDesc:"منصة بث الأفلام والفيديو عبر الإنترنت.",navHome:"الرئيسية",navMovies:"الأفلام",searchPlaceholder:"ابحث عن فيلم...",heroTitle:"شاهد أفلامك المفضلة",heroDesc:"استمتع بالأفلام والفيديو على مختلف الأجهزة.",exploreBtn:"استكشف الأفلام",featuredTitle:"أفلام مميزة",allMoviesTitle:"جميع الأفلام",loadingMovies:"جاري التحميل...",noMovies:"لا توجد أفلام متاحة.",adminTitle:"لوحة المشرف",adminLoginTitle:"دخول المشرف",emailPlaceholder:"بريد المشرف",passwordPlaceholder:"كلمة المرور",loginBtn:"دخول",addMovieTitle:"إضافة فيلم",titlePlaceholder:"عنوان الفيلم",descPlaceholder:"وصف الفيلم",yearPlaceholder:"السنة",posterFileLabel:"رفع صورة الملصق",videoPlaceholder:"رابط فيديو MP4",featuredLabel:"فيلم مميز",saveBtn:"حفظ الفيلم",logoutBtn:"خروج",manageMoviesTitle:"إدارة الأفلام",footerDesc:"منصة بث الأفلام والفيديو.",copyright:"© 2026 CINEMA+.",closeBtn:"إغلاق ✕",deleteBtn:"حذف"}
+};
+let currentLang=DEFAULT_LANG,movies=[],selectedPosterDataUrl="";
+const $=id=>document.getElementById(id),t=key=>translations[currentLang]?.[key]??translations.en[key]??key;
+function applyLanguage(lang,persist=false){
+ currentLang=translations[lang]?lang:DEFAULT_LANG;
+ if(persist){try{localStorage.setItem(LANG_STORAGE_KEY,currentLang)}catch{}}
+ document.documentElement.lang=currentLang;document.documentElement.dir=currentLang==="ar"?"rtl":"ltr";$("langSelect").value=currentLang;
+ document.title=t("pageTitle");$("pageTitle").textContent=t("pageTitle");$("pageDesc").content=t("pageDesc");
+ document.querySelectorAll("[data-i18n]").forEach(el=>{const v=t(el.dataset.i18n);if(typeof v==="string")el.textContent=v});
+ document.querySelectorAll("[data-i18n-placeholder]").forEach(el=>{const v=t(el.dataset.i18nPlaceholder);if(typeof v==="string")el.placeholder=v});
+ showMovies();
+}
+function esc(s=""){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function safeHttps(value=""){try{return new URL(value).protocol==="https:"}catch{return false}}
+function safePoster(value=""){return /^data:image\/(jpeg|jpg|png|webp);base64,/i.test(value)||/^https:\/\//i.test(value)}
+function compressImage(file){
+ return new Promise((resolve,reject)=>{
+  if(!file||!["image/jpeg","image/png","image/webp"].includes(file.type)){reject(new Error("Please select a JPG, PNG, or WebP image."));return}
+  if(file.size>MAX_POSTER_SOURCE_BYTES){reject(new Error("Poster source must be 5 MB or smaller."));return}
+  const reader=new FileReader();reader.onerror=()=>reject(new Error("Could not read image."));
+  reader.onload=()=>{const img=new Image();img.onerror=()=>reject(new Error("Could not process image."));
+   img.onload=()=>{const scale=Math.min(1,500/img.width),canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(img.width*scale));canvas.height=Math.max(1,Math.round(img.height*scale));const ctx=canvas.getContext("2d");if(!ctx){reject(new Error("Image processing unavailable."));return}ctx.drawImage(img,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.65))};img.src=String(reader.result||"")};
+  reader.readAsDataURL(file);
+ });
+}
+function renderMovieCard(movie){
+ const title=movie.title||"Untitled",poster=safePoster(movie.poster)?movie.poster:"";
+ const card=document.createElement("article");card.className="movie";
+ card.innerHTML=`${poster?`<img class="movie-poster" src="${esc(poster)}" alt="${esc(title)}" loading="lazy">`:'<div class="movie-poster"></div>'}<div class="movie-info"><h3>${esc(title)}</h3><small>${esc([movie.year,movie.featured?"★ Featured":""].filter(Boolean).join(" • "))}</small></div>`;
+ card.querySelector(".movie-poster").addEventListener("click",()=>openPlayer(movie));
+ card.querySelector(".movie-info").addEventListener("click",()=>openPlayer(movie));return card;
+}
+function showMovies(){
+ const q=$("search").value.trim().toLowerCase(),filtered=movies.filter(m=>!q||[m.title,m.description,m.year].some(v=>String(v||"").toLowerCase().includes(q)));
+ $("featured").replaceChildren();$("movieList").replaceChildren();
+ filtered.filter(m=>m.featured).forEach(m=>$("featured").appendChild(renderMovieCard(m)));
+ filtered.forEach(m=>$("movieList").appendChild(renderMovieCard(m)));
+ $("status").textContent=movies.length?`${filtered.length} movies found`:t("noMovies");renderAdminMovies();
+}
+function renderAdminMovies(){
+ const wrap=$("adminMovieList");wrap.replaceChildren();if(!auth.currentUser)return;
+ if(!movies.length){wrap.textContent="No movies saved yet.";return}
+ movies.forEach(movie=>{const row=document.createElement("div");row.className="admin-movie-item";
+ const meta=document.createElement("div");meta.className="admin-movie-meta";const strong=document.createElement("strong");strong.textContent=movie.title||"Untitled";const small=document.createElement("small");small.textContent=[movie.year,movie.featured?"★ Featured":""].filter(Boolean).join(" • ");meta.append(strong,small);
+ const btn=document.createElement("button");btn.className="btn-danger";btn.textContent=t("deleteBtn");btn.onclick=()=>deleteMovie(movie,btn);row.append(meta,btn);wrap.appendChild(row)});
+}
+async function loadMovies(){
+ $("status").textContent=t("loadingMovies");
+ try{const snap=await getDocs(collection(db,"movies"));movies=snap.docs.map(d=>({id:d.id,...d.data()}));movies.sort((a,b)=>(b.createdAt?.seconds||0)-(a.createdAt?.seconds||0));showMovies()}
+ catch(err){$("status").textContent="Failed to load movies: "+err.message}
+}
+function destroyAndReplaceVideo(){
+ const old=$("video"),fresh=document.createElement("video");fresh.id="video";fresh.controls=true;fresh.playsInline=true;fresh.preload="metadata";fresh.style.cssText="display:block;width:100%;aspect-ratio:16/9;max-height:68vh;background:#000";
+ old.replaceWith(fresh);return fresh;
+}
+function openPlayer(movie){
+ $("playerTitle").textContent=movie.title||"Playing Video";$("playerDescription").textContent=movie.description||"";
+ $("player").style.display="flex";$("player").setAttribute("aria-hidden","false");
+ const video=destroyAndReplaceVideo();
+ if(!safeHttps(movie.videoUrl)){ $("playerDescription").textContent="Invalid or unavailable HTTPS video URL.";return}
+ video.src=movie.videoUrl;
+ if(typeof window.fluidPlayer!=="function"){video.play().catch(()=>{});$("adNote").textContent="Ad player did not load; playing the video directly.";return}
+ try{
+  window.fluidPlayer("video",{
+   layoutControls:{primaryColor:"#e50914",posterImage: safePoster(movie.poster)?movie.poster:"",playButtonShowing:true,playPauseAnimation:true,fillToContainer:true},
+   vastOptions:{
+    adList:[{roll:"preRoll",vastTag:VAST_TAG,adText:"Advertisement"}],
+    vastTimeout:8000,showPlayButton:true,skipButtonCaption:"Skip ad in [seconds]",
+    vastAdvanced:{
+     noVastVideoCallback:()=>{$("adNote").textContent="No ad was returned. The movie will play."},
+     vastVideoEndedCallback:()=>{$("adNote").textContent="Advertisement finished."},
+     vastVideoSkippedCallback:()=>{$("adNote").textContent="Advertisement skipped."}
+    }
+   }
+  });
+  $("adNote").textContent="Advertisement may play before the movie.";
+  video.play().catch(()=>{});
+ }catch(err){console.error("Fluid Player initialization failed:",err);$("adNote").textContent="Ad player unavailable; playing the movie directly.";video.play().catch(()=>{})}
+}
+function closePlayer(){
+ const old=$("video");try{old.pause()}catch{}old.removeAttribute("src");old.load();
+ $("player").style.display="none";$("player").setAttribute("aria-hidden","true");
+ const fresh=document.createElement("video");fresh.id="video";fresh.controls=true;fresh.playsInline=true;fresh.preload="metadata";fresh.style.cssText="display:block;width:100%;aspect-ratio:16/9;max-height:68vh;background:#000";old.replaceWith(fresh);
+}
+function toggleAdmin(){const panel=$("admin");panel.style.display=panel.style.display==="block"?"none":"block";if(panel.style.display==="block")panel.scrollIntoView({behavior:"smooth"})}
+async function loginAdmin(){try{await signInWithEmailAndPassword(auth,$("email").value.trim(),$("password").value);$("adminStatus").textContent="Login successful"}catch(e){$("adminStatus").textContent="Login failed: "+e.message}}
+async function logoutAdmin(){try{await signOut(auth);$("adminStatus").textContent="Logged out"}catch(e){$("adminStatus").textContent=e.message}}
+async function addMovie(){
+ const title=$("title").value.trim(),description=$("description").value.trim(),year=$("year").value.trim(),videoUrl=$("videoUrl").value.trim(),featured=$("featuredCheck").checked;
+ if(!title||!selectedPosterDataUrl||!videoUrl){$("adminStatus").textContent="Title, poster image, and video URL are required.";return}
+ if(!safeHttps(videoUrl)){$("adminStatus").textContent="Please use a valid HTTPS video URL.";return}
+ const btn=$("saveBtn");btn.disabled=true;btn.textContent="Saving...";
+ try{
+  await addDoc(collection(db,"movies"),{title,description,year,poster:selectedPosterDataUrl,videoUrl,featured,createdAt:serverTimestamp()});
+  ["title","description","year","videoUrl"].forEach(id=>$(id).value="");$("featuredCheck").checked=false;$("posterFile").value="";selectedPosterDataUrl="";$("posterPreview").removeAttribute("src");$("posterPreview").style.display="none";
+  $("adminStatus").textContent=`Movie "${title}" added.`;await loadMovies();
+ }catch(e){$("adminStatus").textContent="Failed to save: "+e.message}
+ finally{btn.disabled=false;btn.textContent=t("saveBtn")}
+}
+async function deleteMovie(movie,btn){
+ if(!confirm(`Are you sure you want to delete ${movie.title||"this video"}?`))return;
+ btn.disabled=true;try{await deleteDoc(doc(db,"movies",movie.id));$("adminStatus").textContent="Movie deleted.";await loadMovies()}catch(e){$("adminStatus").textContent="Delete failed: "+e.message;btn.disabled=false}
+}
+$("posterFile").addEventListener("change",async e=>{const file=e.target.files?.[0],preview=$("posterPreview");if(!file){selectedPosterDataUrl="";preview.style.display="none";return}try{selectedPosterDataUrl=await compressImage(file);preview.src=selectedPosterDataUrl;preview.style.display="block";$("adminStatus").textContent=""}catch(err){selectedPosterDataUrl="";preview.removeAttribute("src");preview.style.display="none";$("adminStatus").textContent=err.message}});
+$("search").addEventListener("input",showMovies);
+$("langSelect").addEventListener("change",e=>applyLanguage(e.target.value,true));
+$("exploreBtn").addEventListener("click",()=>$("movies").scrollIntoView({behavior:"smooth"}));
+$("adminToggle").addEventListener("click",toggleAdmin);$("loginBtn").addEventListener("click",loginAdmin);$("logoutBtn").addEventListener("click",logoutAdmin);$("saveBtn").addEventListener("click",addMovie);$("closePlayerBtn").addEventListener("click",closePlayer);
+$("player").addEventListener("click",e=>{if(e.target===$("player"))closePlayer()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("player").style.display==="flex")closePlayer()});
+onAuthStateChanged(auth,user=>{$("loginForm").style.display=user?"none":"block";$("addForm").style.display=user?"block":"none";renderAdminMovies()});
+(async function init(){let saved=null;try{saved=localStorage.getItem(LANG_STORAGE_KEY)}catch{}applyLanguage(saved&&translations[saved]?saved:"en");await loadMovies()})();
+</script>
+</body>
+</html>
